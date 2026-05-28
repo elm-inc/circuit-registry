@@ -1,0 +1,142 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/elm-inc/circuit-registry/schema/part.schema.json",
+  "title": "circuit-registry part",
+  "description": "部品・基板の正データ (人手検証済み curated SSOT)。ADR-0001 参照。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "type", "description", "references"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "kebab-case の一意 ID (ファイル名 = <id>.yaml)",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "type": {
+      "type": "string",
+      "description": "ic = 単体チップ / board = 完成基板/開発ボード / module = ブレイクアウト等のモジュール",
+      "enum": ["ic", "board", "module"]
+    },
+    "mpn": {
+      "type": "string",
+      "description": "メーカー型番 (Manufacturer Part Number)。基板の場合は製品コード"
+    },
+    "manufacturer": {
+      "type": "string",
+      "description": "メーカー / ベンダー名"
+    },
+    "description": {
+      "type": "string",
+      "description": "一行説明"
+    },
+    "verified_at": {
+      "type": "string",
+      "format": "date",
+      "description": "人手検証を完了した日付 (ISO YYYY-MM-DD)。未設定 = ドラフト (検証前)"
+    },
+    "references": {
+      "type": "array",
+      "description": "判断の根拠にした外部参照 (provenance)。コピー元ではなく根拠。1 件以上必須。",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/reference" }
+    },
+    "pins": {
+      "type": "array",
+      "description": "ピン定義。番号でなく function タグで結線し取り違いを防ぐ。",
+      "items": { "$ref": "#/$defs/pin" }
+    },
+    "packages": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/package" }
+    },
+    "tags": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "notes": {
+      "type": "array",
+      "description": "部品レベルの注意書き・制約・未検証事項 (例: strapping ピン、未取得の物理配列など)",
+      "items": { "type": "string" }
+    }
+  },
+  "$defs": {
+    "reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source"],
+      "properties": {
+        "source": {
+          "type": "string",
+          "enum": ["datasheet", "kicad", "vendor", "other"]
+        },
+        "url": {
+          "type": "string",
+          "format": "uri",
+          "description": "datasheet / vendor / other で必須相当 (一次資料 URL)"
+        },
+        "symbol": {
+          "type": "string",
+          "description": "kicad の場合のシンボル ID (例: Amplifier_Audio:MAX98357A)"
+        },
+        "note": { "type": "string" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "source": { "const": "kicad" } } },
+          "then": {
+            "anyOf": [ { "required": ["url"] }, { "required": ["symbol"] } ]
+          },
+          "else": { "required": ["url"] }
+        }
+      ]
+    },
+    "pin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "データシート/シルク上のピン名 (例: BCLK, LRC, GAIN)"
+        },
+        "connector": {
+          "type": "string",
+          "description": "複数ヘッダを持つ基板で所属コネクタを示す (例: J2, J3)。number の一意性はこの単位"
+        },
+        "number": {
+          "type": ["string", "integer"],
+          "description": "ピン番号 / パッド番号。基板ではラベル文字列もありうるため string も許容"
+        },
+        "function": {
+          "type": "string",
+          "description": "機能タグ (例: i2s_bclk, i2s_lrclk, i2s_din, power, gnd)。結線時の役割マッチに使う"
+        },
+        "direction": {
+          "type": "string",
+          "enum": ["in", "out", "bidirectional", "power", "ground", "nc"]
+        },
+        "electrical": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "level": {
+              "type": "string",
+              "enum": ["1v8", "3v3", "5v", "gnd", "analog", "other"]
+            },
+            "note": { "type": "string" }
+          }
+        },
+        "description": { "type": "string" }
+      }
+    },
+    "package": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name"],
+      "properties": {
+        "name": { "type": "string", "description": "例: TQFN-16, breakout" },
+        "pin_count": { "type": "integer" }
+      }
+    }
+  }
+}

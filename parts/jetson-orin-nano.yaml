@@ -1,0 +1,68 @@
+id: jetson-orin-nano
+type: board
+mpn: Jetson Orin Nano Developer Kit
+manufacturer: NVIDIA
+description: Jetson Orin Nano 開発キット (キャリアボード) の 40 ピン拡張ヘッダ J12。全信号 3.3V
+verified_at: "2026-05-28"
+references:
+  - source: datasheet
+    url: https://developer.nvidia.com/downloads/assets/embedded/secure/jetson/orin_nano/docs/jetson_orin_nano_devkit_carrier_board_specification_sp.pdf
+    note: 公式 Jetson Orin Nano Developer Kit Carrier Board Specification (SP-11324-001 v1.3)。Table 3-3 / Figure 3-1 が一次資料
+  - source: other
+    url: https://jetsonhacks.com/nvidia-jetson-orin-nano-gpio-header-pinout/
+    note: ピンアウト早見 (公式仕様と一致を確認済み)
+tags:
+  - jetson
+  - orin-nano
+  - sbc
+  - 40-pin
+  - 3v3
+notes:
+  - "全信号 3.3V ロジック (5V トレラントではない)。ESPr Developer S3 も 3.3V のため信号は直結可能"
+  - "デフォルトで割り当て済みは I2C と UART TX/RX のみ。他の信号ピンはデフォルト GPIO で、I2S/SPI/PWM/UART RTS/CTS 等は alt_functions に記録 (pinmux で有効化)"
+  - "function = デフォルト機能、alt_functions = pinmux で選べる代替機能。横断検索は両方を照合する"
+  - "I2S データ線は方向性あり: MAX98357A の DIN を駆動するには Jetson 側は I2S0_DOUT (J12-40) を使う (controller DOUT → peripheral DIN)。BCLK/FS は同名同士で接続。実際の結線判断は circuit-examples 側 (ADR-0001)"
+  - "40 ピン標準レイアウト (電源/GND 配置は Raspberry Pi 互換)。pin1 = 3.3V"
+  - "本プロジェクトでは ESPr とは USB 接続のため、このヘッダは現状未使用 (将来拡張用に登録)"
+  - "pinout は公式 NVIDIA キャリアボード仕様 (SP-11324-001 v1.3) Table 3-3 / Figure 3-1 と pin-by-pin 突合済み"
+pins:
+  - { connector: J12, number: 1,  name: "3.3V",     function: power,    direction: power,         electrical: { level: 3v3 } }
+  - { connector: J12, number: 2,  name: "5V",       function: power,    direction: power,         electrical: { level: 5v } }
+  - { connector: J12, number: 3,  name: I2C1_SDA,   function: i2c_sda,  direction: bidirectional, electrical: { level: 3v3 }, description: "I2C バス 7 (デフォルト割当)" }
+  - { connector: J12, number: 4,  name: "5V",       function: power,    direction: power,         electrical: { level: 5v } }
+  - { connector: J12, number: 5,  name: I2C1_SCL,   function: i2c_scl,  direction: bidirectional, electrical: { level: 3v3 }, description: "I2C バス 7 (デフォルト割当)" }
+  - { connector: J12, number: 6,  name: GND,        function: gnd,      direction: ground,        electrical: { level: gnd } }
+  - { connector: J12, number: 7,  name: GPIO09,     function: gpio,     alt_functions: [audio_mclk], direction: bidirectional, electrical: { level: 3v3 }, description: "デフォルト GPIO (代替: Audio Primary Clock)" }
+  - { connector: J12, number: 8,  name: UART1_TXD,  function: uart_tx,  direction: out,           electrical: { level: 3v3 }, description: "UART #1 送信 (デフォルト割当, /dev/ttyTHS0)" }
+  - { connector: J12, number: 9,  name: GND,        function: gnd,      direction: ground,        electrical: { level: gnd } }
+  - { connector: J12, number: 10, name: UART1_RXD,  function: uart_rx,  direction: in,            electrical: { level: 3v3 }, description: "UART #1 受信 (デフォルト割当, /dev/ttyTHS0)" }
+  - { connector: J12, number: 11, name: UART1_RTS,  function: gpio,     alt_functions: [uart_rts], direction: bidirectional, electrical: { level: 3v3 }, description: "デフォルト GPIO (代替: UART RTS, gpio460)" }
+  - { connector: J12, number: 12, name: I2S0_SCLK,  function: gpio,     alt_functions: [i2s_bclk], direction: bidirectional, electrical: { level: 3v3 }, description: "デフォルト GPIO (代替: Audio I2S0 Clock, gpio470)" }
+  - { connector: J12, number: 13, name: SPI1_SCK,   function: gpio,     alt_functions: [spi_sck],  direction: bidirectional, electrical: { level: 3v3 }, description: "デフォルト GPIO (代替: SPI1 SCK, gpio433)" }
+  - { connector: J12, number: 14, name: GND,        function: gnd,      direction: ground,        electrical: { level: gnd } }
+  - { connector: J12, number: 15, name: GPIO12,     function: gpio,     alt_functions: [pwm],      direction: bidirectional, electrical: { level: 3v3 }, description: "デフォルト GPIO (代替: PWM, gpio398)" }
+  - { connector: J12, number: 16, name: SPI1_CS1,   function: gpio,     alt_functions: [spi_cs],   direction: bidirectional, electrical: { level: 3v3 }, description: "デフォルト GPIO (代替: SPI1 CS1, gpio474)" }
+  - { connector: J12, number: 17, name: "3.3V",     function: power,    direction: power,         electrical: { level: 3v3 } }
+  - { connector: J12, number: 18, name: SPI1_CS0,   function: gpio,     alt_functions: [spi_cs],   direction: bidirectional, electrical: { level: 3v3 }, description: "デフォルト GPIO (代替: SPI1 CS0, gpio473)" }
+  - { connector: J12, number: 19, name: SPI0_MOSI,  function: gpio,     alt_functions: [spi_mosi], direction: bidirectional, electrical: { level: 3v3 }, description: "デフォルト GPIO (代替: SPI0 MOSI, gpio483)" }
+  - { connector: J12, number: 20, name: GND,        function: gnd,      direction: ground,        electrical: { level: gnd } }
+  - { connector: J12, number: 21, name: SPI0_MISO,  function: gpio,     alt_functions: [spi_miso], direction: bidirectional, electrical: { level: 3v3 }, description: "デフォルト GPIO (代替: SPI0 MISO, gpio482)" }
+  - { connector: J12, number: 22, name: SPI1_MISO,  function: gpio,     alt_functions: [spi_miso], direction: bidirectional, electrical: { level: 3v3 }, description: "デフォルト GPIO (代替: SPI1 MISO, gpio471)" }
+  - { connector: J12, number: 23, name: SPI0_SCK,   function: gpio,     alt_functions: [spi_sck],  direction: bidirectional, electrical: { level: 3v3 }, description: "デフォルト GPIO (代替: SPI0 SCK, gpio481)" }
+  - { connector: J12, number: 24, name: SPI0_CS0,   function: gpio,     alt_functions: [spi_cs],   direction: bidirectional, electrical: { level: 3v3 }, description: "デフォルト GPIO (代替: SPI0 CS0, gpio484)" }
+  - { connector: J12, number: 25, name: GND,        function: gnd,      direction: ground,        electrical: { level: gnd } }
+  - { connector: J12, number: 26, name: SPI0_CS1,   function: gpio,     alt_functions: [spi_cs],   direction: bidirectional, electrical: { level: 3v3 }, description: "デフォルト GPIO (代替: SPI0 CS1, gpio485)" }
+  - { connector: J12, number: 27, name: I2C0_SDA,   function: i2c_sda,  direction: bidirectional, electrical: { level: 3v3 }, description: "I2C バス 1 (デフォルト割当)" }
+  - { connector: J12, number: 28, name: I2C0_SCL,   function: i2c_scl,  direction: bidirectional, electrical: { level: 3v3 }, description: "I2C バス 1 (デフォルト割当)" }
+  - { connector: J12, number: 29, name: GPIO01,     function: gpio,     direction: bidirectional, electrical: { level: 3v3 }, description: "GPIO (gpio453)" }
+  - { connector: J12, number: 30, name: GND,        function: gnd,      direction: ground,        electrical: { level: gnd } }
+  - { connector: J12, number: 31, name: GPIO11,     function: gpio,     direction: bidirectional, electrical: { level: 3v3 }, description: "GPIO (gpio454)" }
+  - { connector: J12, number: 32, name: GPIO07,     function: gpio,     alt_functions: [pwm],      direction: bidirectional, electrical: { level: 3v3 }, description: "デフォルト GPIO (代替: PWM, gpio391)" }
+  - { connector: J12, number: 33, name: GPIO13,     function: gpio,     alt_functions: [pwm],      direction: bidirectional, electrical: { level: 3v3 }, description: "デフォルト GPIO (代替: PWM, gpio389)" }
+  - { connector: J12, number: 34, name: GND,        function: gnd,      direction: ground,        electrical: { level: gnd } }
+  - { connector: J12, number: 35, name: I2S0_FS,    function: gpio,     alt_functions: [i2s_lrclk], direction: bidirectional, electrical: { level: 3v3 }, description: "デフォルト GPIO (代替: Audio I2S0 Frame Sync, gpio401)" }
+  - { connector: J12, number: 36, name: UART1_CTS,  function: gpio,     alt_functions: [uart_cts], direction: bidirectional, electrical: { level: 3v3 }, description: "デフォルト GPIO (代替: UART CTS, gpio461)" }
+  - { connector: J12, number: 37, name: SPI1_MOSI,  function: gpio,     alt_functions: [spi_mosi], direction: bidirectional, electrical: { level: 3v3 }, description: "デフォルト GPIO (代替: SPI1 MOSI, gpio472)" }
+  - { connector: J12, number: 38, name: I2S0_DIN,   function: gpio,     alt_functions: [i2s_din],  direction: bidirectional, electrical: { level: 3v3 }, description: "デフォルト GPIO (代替: Audio I2S0 Data In, gpio400)" }
+  - { connector: J12, number: 39, name: GND,        function: gnd,      direction: ground,        electrical: { level: gnd } }
+  - { connector: J12, number: 40, name: I2S0_DOUT,  function: gpio,     alt_functions: [i2s_dout], direction: bidirectional, electrical: { level: 3v3 }, description: "デフォルト GPIO (代替: Audio I2S0 Data Out, gpio399)" }

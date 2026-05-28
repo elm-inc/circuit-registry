@@ -1,0 +1,11 @@
+# parts/*.yaml の変更時に schema + lint 検証を走らせる。
+# 初回セットアップ: pre-commit install
+repos:
+  - repo: local
+    hooks:
+      - id: validate-parts
+        name: validate parts against schema
+        entry: ./scripts/validate.py
+        language: system
+        files: ^parts/.*\.ya?ml$
+        pass_filenames: false

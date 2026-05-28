@@ -1,0 +1,71 @@
+id: espr-developer-s3
+type: board
+mpn: ESPr Developer S3 Type-C
+manufacturer: Switch Science
+description: ESP32-S3-WROOM-1-N16R8 (16MB Flash / 8MB PSRAM) 搭載開発ボード。3.3V ロジック
+verified_at: "2026-05-28"
+references:
+  - source: vendor
+    url: https://www.switch-science.com/products/8311
+    note: 公式製品ページ (USBシリアル変換ICあり版)。回路図 PDF・基板外形図あり
+  - source: datasheet
+    url: https://doc.switch-science.com/media/files/fc61e96f-2b33-41b9-8ec6-227ba886d10b.pdf
+    note: 公式回路図 (Switch Science, 2022/08/05, Sheet 1/1)。J2/J3 ネット割り当ての一次資料
+  - source: vendor
+    url: https://doc.switch-science.com/media/files/38870402-9821-4731-bb1d-3636e84a53fd.png
+    note: 基板外形図 (シルクのピン並び確認に使用)
+tags:
+  - esp32-s3
+  - mcu-board
+  - 3v3
+notes:
+  - "ピン配列は公式回路図 + 基板外形図 + 実機シルクで突合済み。pin1 は両ヘッダとも +3V3(J2)/GND(J3) 側"
+  - "ロジックレベルは 3.3V。電源は Type-C 5V 入力 (VIN) + オンボード 3.3V レギュレータ (VOUT/+3V3)"
+  - "USB ネイティブ使用時は IO19(D-)/IO20(D+) が占有される"
+  - "IO35/IO36/IO37 は PSRAM 接続のため GPIO 使用は非推奨 (公式)"
+  - "ヘッダに出ている strapping ピンは IO0 (起動モード)。EN はチップイネーブル/リセット"
+  - "TXD0=IO43 / RXD0=IO44 は USB シリアル変換 IC (FT231XS) 経由の UART0"
+  - "基板上の青 LED は PWR(電源)インジケータで GPIO 制御ではない (第三者ブログの GPIO6=LED 記載は誤りのため不採用)"
+pins:
+  # J2 ヘッダ (pin1 = +3V3 側)
+  - { connector: J2, number: 1,  name: "+3V3", function: power,         direction: power,         electrical: { level: 3v3 }, description: 3.3V (レギュレータ出力) }
+  - { connector: J2, number: 2,  name: EN,     function: enable,        direction: in,            electrical: { level: 3v3 }, description: チップイネーブル / リセット }
+  - { connector: J2, number: 3,  name: IO17,   function: gpio,          direction: bidirectional, electrical: { level: 3v3 } }
+  - { connector: J2, number: 4,  name: IO18,   function: gpio,          direction: bidirectional, electrical: { level: 3v3 } }
+  - { connector: J2, number: 5,  name: IO47,   function: gpio,          direction: bidirectional, electrical: { level: 3v3 } }
+  - { connector: J2, number: 6,  name: IO19,   function: usb_dm,        direction: bidirectional, electrical: { level: 3v3 }, description: USB D- (ネイティブ USB 使用時は占有) }
+  - { connector: J2, number: 7,  name: IO20,   function: usb_dp,        direction: bidirectional, electrical: { level: 3v3 }, description: USB D+ (ネイティブ USB 使用時は占有) }
+  - { connector: J2, number: 8,  name: IO9,    function: gpio,          direction: bidirectional, electrical: { level: 3v3 } }
+  - { connector: J2, number: 9,  name: GND,    function: gnd,           direction: ground,        electrical: { level: gnd } }
+  - { connector: J2, number: 10, name: VIN,    function: power,         direction: power,         electrical: { level: 5v },  description: Type-C 由来 5V / 外部電源入力 }
+  - { connector: J2, number: 11, name: IO8,    function: gpio,          direction: bidirectional, electrical: { level: 3v3 } }
+  - { connector: J2, number: 12, name: IO10,   function: gpio,          direction: bidirectional, electrical: { level: 3v3 } }
+  - { connector: J2, number: 13, name: IO11,   function: gpio,          direction: bidirectional, electrical: { level: 3v3 } }
+  - { connector: J2, number: 14, name: IO12,   function: gpio,          direction: bidirectional, electrical: { level: 3v3 } }
+  - { connector: J2, number: 15, name: IO13,   function: gpio,          direction: bidirectional, electrical: { level: 3v3 } }
+  - { connector: J2, number: 16, name: IO14,   function: gpio,          direction: bidirectional, electrical: { level: 3v3 } }
+  - { connector: J2, number: 17, name: IO21,   function: gpio,          direction: bidirectional, electrical: { level: 3v3 } }
+  - { connector: J2, number: 18, name: IO4,    function: gpio,          direction: bidirectional, electrical: { level: 3v3 } }
+  - { connector: J2, number: 19, name: IO5,    function: gpio,          direction: bidirectional, electrical: { level: 3v3 } }
+  - { connector: J2, number: 20, name: GND,    function: gnd,           direction: ground,        electrical: { level: gnd } }
+  # J3 ヘッダ (pin1 = GND 側)
+  - { connector: J3, number: 1,  name: GND,    function: gnd,           direction: ground,        electrical: { level: gnd } }
+  - { connector: J3, number: 2,  name: IO1,    function: gpio,          direction: bidirectional, electrical: { level: 3v3 } }
+  - { connector: J3, number: 3,  name: IO42,   function: gpio,          direction: bidirectional, electrical: { level: 3v3 } }
+  - { connector: J3, number: 4,  name: IO41,   function: gpio,          direction: bidirectional, electrical: { level: 3v3 } }
+  - { connector: J3, number: 5,  name: IO35,   function: gpio,          direction: bidirectional, electrical: { level: 3v3, note: "PSRAM 接続・GPIO 非推奨" } }
+  - { connector: J3, number: 6,  name: TXD0,   function: uart_tx,       direction: out,           electrical: { level: 3v3 }, description: "UART0 TX = IO43 (FT231XS 経由)" }
+  - { connector: J3, number: 7,  name: RXD0,   function: uart_rx,       direction: in,            electrical: { level: 3v3 }, description: "UART0 RX = IO44 (FT231XS 経由)" }
+  - { connector: J3, number: 8,  name: IO40,   function: gpio,          direction: bidirectional, electrical: { level: 3v3 } }
+  - { connector: J3, number: 9,  name: GND,    function: gnd,           direction: ground,        electrical: { level: gnd } }
+  - { connector: J3, number: 10, name: VOUT,   function: regulator_out, direction: power,         electrical: { level: 3v3 }, description: オンボード 3.3V レギュレータ出力 }
+  - { connector: J3, number: 11, name: IO39,   function: gpio,          direction: bidirectional, electrical: { level: 3v3 } }
+  - { connector: J3, number: 12, name: IO38,   function: gpio,          direction: bidirectional, electrical: { level: 3v3 } }
+  - { connector: J3, number: 13, name: IO37,   function: gpio,          direction: bidirectional, electrical: { level: 3v3, note: "PSRAM 接続・GPIO 非推奨" } }
+  - { connector: J3, number: 14, name: IO36,   function: gpio,          direction: bidirectional, electrical: { level: 3v3, note: "PSRAM 接続・GPIO 非推奨" } }
+  - { connector: J3, number: 15, name: IO2,    function: gpio,          direction: bidirectional, electrical: { level: 3v3 } }
+  - { connector: J3, number: 16, name: IO0,    function: strapping_boot, direction: bidirectional, electrical: { level: 3v3 }, description: 起動モード strapping }
+  - { connector: J3, number: 17, name: IO48,   function: gpio,          direction: bidirectional, electrical: { level: 3v3 } }
+  - { connector: J3, number: 18, name: IO7,    function: gpio,          direction: bidirectional, electrical: { level: 3v3 } }
+  - { connector: J3, number: 19, name: IO6,    function: gpio,          direction: bidirectional, electrical: { level: 3v3 } }
+  - { connector: J3, number: 20, name: GND,    function: gnd,           direction: ground,        electrical: { level: gnd } }

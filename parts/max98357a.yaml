@@ -1,0 +1,69 @@
+id: max98357a
+type: module
+mpn: MAX98357A
+manufacturer: Analog Devices (旧 Maxim)
+description: I2S 入力 モノラル Class-D アンプ ブレイクアウト (MCLK 不要)
+verified_at: "2026-05-28"
+references:
+  - source: vendor
+    url: https://learn.adafruit.com/adafruit-max98357-i2s-class-d-mono-amp/pinouts
+    note: ブレイクアウトのパッド配列・ロジックレベル
+  - source: datasheet
+    url: https://www.analog.com/en/products/max98357a.html
+    note: PCM/I2S 入力 Class-D アンプ。I2S ロジック 3.3-5V、Vin 2.5-5.5V
+tags:
+  - audio
+  - i2s
+  - amplifier
+packages:
+  - name: breakout
+    pin_count: 7
+pins:
+  - name: LRC
+    function: i2s_lrclk
+    direction: in
+    electrical:
+      level: 3v3
+      note: 3.3-5V ロジック許容
+    description: Left/Right (Word) クロック
+  - name: BCLK
+    function: i2s_bclk
+    direction: in
+    electrical:
+      level: 3v3
+      note: 3.3-5V ロジック許容
+    description: ビットクロック
+  - name: DIN
+    function: i2s_din
+    direction: in
+    electrical:
+      level: 3v3
+      note: 3.3-5V ロジック許容
+    description: I2S データ入力 (L/R 両チャンネル)
+  - name: GAIN
+    function: gain_select
+    direction: in
+    electrical:
+      level: 3v3
+      note: 接続先 (Vin/GND/未接続/抵抗) でゲイン 3/6/9/12/15dB を選択。既定 9dB
+    description: ゲイン設定
+  - name: SD
+    function: shutdown_mode
+    direction: in
+    electrical:
+      level: 3v3
+      note: 内部 100k プルダウン。シャットダウン兼 出力チャンネル選択
+    description: シャットダウン / モード選択
+  - name: GND
+    function: gnd
+    direction: ground
+    electrical:
+      level: gnd
+    description: グランド
+  - name: Vin
+    function: power
+    direction: power
+    electrical:
+      level: other
+      note: 2.5-5.5V。5V 動作時は 800mA 以上を供給できる電源を推奨
+    description: アンプ電源入力

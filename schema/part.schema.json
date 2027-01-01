@@ -109,7 +109,12 @@
         },
         "function": {
           "type": "string",
-          "description": "機能タグ (例: i2s_bclk, i2s_lrclk, i2s_din, power, gnd)。結線時の役割マッチに使う"
+          "description": "デフォルト機能タグ (例: i2s_bclk, gpio, power, gnd)。結線時の役割マッチに使う。muxable ピンは default の機能を入れる"
+        },
+        "alt_functions": {
+          "type": "array",
+          "description": "pinmux 等で選択可能な代替機能タグ (GPIO デフォルトのピンが I2S/SPI/PWM にもなる場合等)",
+          "items": { "type": "string" }
         },
         "direction": {
           "type": "string",

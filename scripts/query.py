@@ -9,7 +9,8 @@
   ./scripts/query.py                         # 全件一覧
   ./scripts/query.py --type module           # type で絞り込み
   ./scripts/query.py --mpn MAX98357          # mpn 部分一致
-  ./scripts/query.py --function i2s_bclk     # その function を持つ部品
+  ./scripts/query.py --function i2s_bclk     # デフォルトで i2s_bclk のピンを持つ部品 (今すぐ結線可)
+  ./scripts/query.py --capable i2s_bclk      # pinmux 含め i2s_bclk になりうる部品 (発見用)
   ./scripts/query.py --id max98357a --pins   # 指定部品のピン一覧表示
 """
 from __future__ import annotations
@@ -34,7 +35,8 @@ def main() -> int:
     ap.add_argument("--id")
     ap.add_argument("--type", choices=["ic", "board", "module"])
     ap.add_argument("--mpn", help="mpn 部分一致 (大小無視)")
-    ap.add_argument("--function", help="この function タグを持つピンがある部品")
+    ap.add_argument("--function", help="この function (デフォルト機能) を持つピンがある部品。今すぐ結線可なものだけ")
+    ap.add_argument("--capable", help="function or alt_functions で X になりうる部品 (pinmux 含む、配線設計の発見用)")
     ap.add_argument("--pins", action="store_true", help="ヒットした部品のピン一覧も表示")
     args = ap.parse_args()
 
@@ -54,6 +56,12 @@ def main() -> int:
             pin.get("function") == args.function for pin in (p.get("pins") or [])
         ):
             return False
+        if args.capable and not any(
+            pin.get("function") == args.capable
+            or args.capable in (pin.get("alt_functions") or [])
+            for pin in (p.get("pins") or [])
+        ):
+            return False
         return True
 
     hits = [p for p in parts if match(p)]
@@ -71,8 +79,10 @@ def main() -> int:
                 num = pin.get("number", "")
                 pos = f"{conn}-{num}" if conn else str(num)
                 fn = pin.get("function", "")
+                alt = pin.get("alt_functions") or []
+                fn_disp = f"{fn} (+{','.join(alt)})" if alt else fn
                 lvl = (pin.get("electrical") or {}).get("level", "")
-                print(f"      {pos:>6}  {pin['name']:<10} {fn:<14} {lvl}")
+                print(f"      {pos:>6}  {pin['name']:<10} {fn_disp:<28} {lvl}")
     print(f"\n{len(hits)} 件ヒット")
     return 0
 
